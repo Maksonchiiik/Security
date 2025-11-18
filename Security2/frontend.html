@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Лабораторні роботи | Криптографія</title>
+    <link rel="stylesheet" href="static/style.css">
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Лабораторні роботи</h1>
+        </div>
+
+        <div class="content">
+            <div id="home" class="screen active">
+                <div class="welcome-text">
+                    <h2>Оберіть лабораторну роботу для виконання</h2>
+                    <p>Система використовує FastAPI для обчислення криптографічних алгоритмів (LCG, MD5, RC5, RSA) та надає зрозумілі повідомлення про результати.</p>
+                </div>
+
+                <div class="lab-grid">
+                    <div class="lab-card lcg" onclick="showScreen('lab1')">
+                        <span class="lab-icon">🎲</span>
+                        <h3>Лабораторна №1: Псевдовипадкові числа</h3>
+                        <p>Генерація LCG, аналіз періоду та оцінка числа π методом Чезаро.</p>
+                    </div>
+
+                    <div class="lab-card md5-card" onclick="showScreen('lab2')">
+                        <span class="lab-icon">🔒</span>
+                        <h3>Лабораторна №2: MD5</h3>
+                        <p>Реалізація алгоритму хешування MD5, хешування рядків, файлів та перевірка цілісності.</p>
+                    </div>
+
+                    <div class="lab-card rc5" onclick="showScreen('lab3')">
+                        <span class="lab-icon">🔐</span>
+                        <h3>Лабораторна №3: RC5-CBC-Pad</h3>
+                        <p>Реалізація шифру RC5 у режимі CBC з Padding для шифрування та дешифрування файлів.</p>
+                    </div>
+
+                    <div class="lab-card rsa-rc5" onclick="showScreen('lab4')">
+                        <span class="lab-icon">🛡️</span>
+                        <h3>Лабораторна №4: RSA & RC5</h3>
+                        <p>Шифрування/дешифрування файлів RSA та RC5, порівняння швидкості алгоритмів.</p>
+                    </div>
+
+                    <div class="lab-card dss-card" onclick="showScreen('lab5')">
+                         <span class="lab-icon">✍️</span>
+                         <h3>Лабораторна №5: Цифровий підпис DSS (DSA)</h3>
+                         <p>DSA до 4096 біт • Підпис і перевірка • Захист ключа паролем</p>
+                    </div>
+                </div>
+            </div>
+            <!-- Лабораторна №1: LCG -->
+            <div id="lab1" class="screen">
+                <button class="back-btn" onclick="showScreen('home')">← Повернутися до списку лабораторних</button>
+
+                <div class="lab-header">
+                    <h2>🎲 Лабораторна №1: Псевдовипадкові числа</h2>
+                </div>
+
+                <div class="info-card">
+                    <h4>Генерація псевдовипадкових чисел (LCG)</h4>
+                    <p>Формула: <code>X<sub>n+1</sub> = (a × X<sub>n</sub> + c) mod m</code></p>
+                </div>
+
+                <div class="form-section">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="defaults1">Попередньо налаштовані параметри:</label>
+                            <select id="defaults1" onchange="applyDefaultParams('lab1', '1')">
+                                <option value="">Оберіть набір параметрів</option>
+                            </select>
+                            <small>Виберіть стандартний набір</small>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label for="a1">Множник (a):</label><input type="number" id="a1" value="27" min="1"></div>
+                        <div class="form-group"><label for="c1">Приріст (c):</label><input type="number" id="c1" value="13" min="0"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label for="m1">Модуль (m):</label><input type="number" id="m1" value="65535" min="2"></div>
+                        <div class="form-group"><label for="seed1">Початкове значення (seed):</label><input type="number" id="seed1" value="128" min="0"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="count1">Кількість чисел для генерації:</label>
+                            <input type="number" id="count1" value="20" min="1">
+                            <small>Якщо > 1000, буде доступне скачування</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="action-btn" onclick="generateNumbers()">Згенерувати псевдовипадкові числа</button>
+                </div>
+
+                <div class="loading" id="loading1">
+                    <div class="spinner"></div><p>Генерація псевдовипадкових чисел...</p>
+                </div>
+                <div id="results1" class="results-box"></div>
+
+                <div class="info-card"><h4>Аналіз періоду генератора</h4></div>
+                <div class="form-section">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="defaults2">Попередньо налаштовані параметри:</label>
+                            <select id="defaults2" onchange="applyDefaultParams('lab1', '2')"><option value="">Оберіть набір параметрів</option></select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label for="a2">Множник (a):</label><input type="number" id="a2" value="27" min="1"></div>
+                        <div class="form-group"><label for="c2">Приріст (c):</label><input type="number" id="c2" value="13" min="0"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label for="m2">Модуль (m):</label><input type="number" id="m2" value="65535" min="2"></div>
+                        <div class="form-group"><label for="seed2">Початкове значення (seed):</label><input type="number" id="seed2" value="128" min="0"></div>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="action-btn" onclick="analyzePeriod()">Проаналізувати період генератора</button>
+                </div>
+
+                <div class="loading" id="loading2">
+                    <div class="spinner"></div><p>Аналіз періоду генератора...</p>
+                </div>
+                <div id="results2" class="results-box"></div>
+
+                <div class="info-card"><h4>Оцінка π методом Чезаро</h4></div>
+                <div class="form-section">
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="defaults3">Попередньо налаштовані параметри:</label>
+                            <select id="defaults3" onchange="applyDefaultParams('lab1', '3')"><option value="">Оберіть набір параметрів</option></select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label for="a3">Множник (a):</label><input type="number" id="a3" value="27" min="1"></div>
+                        <div class="form-group"><label for="c3">Приріст (c):</label><input type="number" id="c3" value="13" min="0"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group"><label for="m3">Модуль (m):</label><input type="number" id="m3" value="65535" min="2"></div>
+                        <div class="form-group"><label for="seed3">Початкове значення (seed):</label><input type="number" id="seed3" value="128" min="0"></div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="pairs3">Кількість пар для аналізу:</label>
+                            <input type="number" id="pairs3" value="1000" min="100" max="100000">
+                            <small>Більше пар = точніша оцінка π</small>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="action-buttons">
+                    <button class="action-btn" onclick="estimatePi()">Оцінити число π методом Чезаро</button>
+                </div>
+
+                <div class="loading" id="loading3">
+                    <div class="spinner"></div><p>Обчислення числа π...</p>
+                </div>
+                <div id="results3" class="results-box"></div>
+            </div>
+
+            <!-- Лабораторна №2: MD5 -->
+            <div id="lab2" class="screen">
+                <button class="back-btn" onclick="showScreen('home')">← Повернутися до списку лабораторних</button>
+
+                <div class="lab-header">
+                    <h2>🔒 Лабораторна №2: MD5</h2>
+                </div>
+
+                <div class="info-card">
+                    <h4>Алгоритм MD5</h4>
+                    <p>MD5 (Message-Digest Algorithm 5) генерує 128-бітний хеш-код (32 символи). Бекенд реалізовано з інкрементною обробкою для коректного хешування <strong>великих файлів</strong>. Результат можна зберегти в файл.</p>
+                </div>
+
+                <div class="form-section">
+                    <h4>1. Хешування текстового рядка</h4>
+                    <div class="form-group">
+                        <label for="md5_text">Текст для хешування (UTF-8):</label>
+                        <textarea id="md5_text" rows="3" placeholder="Введіть повідомлення довільної довжини..."></textarea>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="action-btn" onclick="hashString()">Обчислити MD5</button>
+                    </div>
+                    <div class="loading" id="loading-md5-string">
+                        <div class="spinner"></div><p>Обчислення хешу рядка...</p>
+                    </div>
+                    <div id="results_string" class="results-box"></div>
+                </div>
+
+                <div class="form-section">
+                    <h4>2. Хешування файлу (для великих файлів)</h4>
+                    <div class="form-group">
+                        <label for="md5_file">Виберіть файл:</label>
+                        <input type="file" id="md5_file" onchange="updateFileName('md5_file_label', this.files)">
+                        <label for="md5_file" id="md5_file_label">Вибрати файл...</label>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="action-btn" onclick="hashFile()">Обчислити MD5 для файлу</button>
+                    </div>
+                    <div class="loading" id="loading-md5-file">
+                        <div class="spinner"></div><p>Обчислення хешу файлу...</p>
+                    </div>
+                    <div id="results_file" class="results-box"></div>
+                </div>
+
+                <div class="form-section">
+                    <h4>3. Перевірка цілісності файлу</h4>
+                    <div class="form-group">
+                        <label for="integrity_file">Виберіть файл для перевірки:</label>
+                        <input type="file" id="integrity_file" onchange="updateFileName('integrity_file_label', this.files)">
+                        <label for="integrity_file" id="integrity_file_label">Вибрати файл...</label>
+                    </div>
+                    <div class="form-group">
+                        <label for="expected_hash">Очікуваний MD5 хеш (32 шістнадцяткових символи):</label>
+                        <input type="text" id="expected_hash" maxlength="32" placeholder="Наприклад: D41D8CD98F00B204E9800998ECF8427E">
+                    </div>
+                    <div class="action-buttons">
+                        <button class="action-btn" onclick="checkIntegrity()">Перевірити цілісність</button>
+                    </div>
+                    <div class="loading" id="loading-md5-integrity">
+                        <div class="spinner"></div><p>Перевірка цілісності...</p>
+                    </div>
+                    <div id="results_integrity" class="results-box"></div>
+                </div>
+            </div>
+
+            <!-- Лабораторна №3: RC5 -->
+            <div id="lab3" class="screen">
+                <button class="back-btn" onclick="showScreen('home')">← Повернутися до списку лабораторних</button>
+
+                <div class="lab-header">
+                    <h2>🔐 Лабораторна №3: RC5-CBC-Pad</h2>
+                </div>
+
+                <div class="info-card">
+                    <h4>Режим RC5-CBC-Pad</h4>
+                    <p>Для шифрування файлів довільного розміру використовується режим <b>Cipher Block Chaining (CBC)</b> з <b>Padding</b> (PKCS#7).
+                       Ключ формується з парольної фрази через MD5, а <b>Ініціалізаційний Вектор (IV)</b> генерується за допомогою LCG і
+                       зберігається, зашифрований у режимі ECB, у першому блоці файлу.</p>
+                </div>
+
+                <div class="form-section">
+                    <h4>Параметри шифрування</h4>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="rc5_key_length">Довжина ключа (біти) - Згідно варіанту:</label>
+                            <select id="rc5_key_length">
+                                <option value="64">64 біти (8 байт)</option>
+                                <option value="256">256 бітів (32 байти)</option>
+                            </select>
+                            <small>Впливає на логіку формування ключа MD5.</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="rc5_seed">Початкове значення LCG (Seed) - Для IV:</label>
+                            <input type="number" id="rc5_seed" value="123456789" min="1">
+                            <small>Повинно бути однаковим для шифрування і дешифрування.</small>
+                        </div>
+                    </div>
+                    <div class="form-group">
+                        <label for="rc5_password">Парольна фраза (ключ):</label>
+                        <input type="password" id="rc5_password" placeholder="Введіть секретну фразу...">
+                    </div>
+                </div>
+
+                <div class="form-section">
+                    <h4>1. Шифрування файлу</h4>
+                    <div class="form-group">
+                        <label for="rc5_encrypt_file">Виберіть файл для шифрування:</label>
+                        <input type="file" id="rc5_encrypt_file" onchange="updateFileName('rc5_encrypt_file_label', this.files)">
+                        <label for="rc5_encrypt_file" id="rc5_encrypt_file_label">Вибрати файл...</label>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="action-btn" onclick="processRC5('encrypt')">🔐 Зашифрувати файл</button>
+                    </div>
+                    <div class="loading" id="loading-rc5-encrypt">
+                        <div class="spinner"></div><p>Шифрування файлу...</p>
+                    </div>
+                    <div id="results_rc5_encrypt" class="results-box"></div>
+                </div>
+
+                <div class="form-section">
+                    <h4>2. Дешифрування файлу</h4>
+                    <div class="form-group">
+                        <label for="rc5_decrypt_file">Виберіть зашифрований файл (.rc5enc):</label>
+                        <input type="file" id="rc5_decrypt_file" onchange="updateFileName('rc5_decrypt_file_label', this.files)">
+                        <label for="rc5_decrypt_file" id="rc5_decrypt_file_label">Вибрати файл...</label>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="action-btn" onclick="processRC5('decrypt')">🔓 Дешифрувати файл</button>
+                    </div>
+                    <div class="loading" id="loading-rc5-decrypt">
+                        <div class="spinner"></div><p>Дешифрування файлу...</p>
+                    </div>
+                    <div id="results_rc5_decrypt" class="results-box"></div>
+                </div>
+            </div>
+
+            <div id="lab4" class="screen">
+                <button class="back-btn" onclick="showScreen('home')">
+                    Повернутися до списку лабораторних
+                </button>
+
+                <div class="lab-header">
+                    <h2>Лабораторна №4: RSA Шифрування (2048 біт, OAEP)</h2>
+                </div>
+
+                <div class="info-card">
+                    <h4>Асиметричне шифрування RSA</h4>
+                    <p>Реалізація генерації ключів, шифрування та дешифрування файлів за допомогою алгоритму RSA з довжиною ключа 2048 біт і падінгом OAEP (SHA-256).</p>
+                </div>
+
+                <!-- 1. Генерація ключів RSA -->
+                <div class="form-section">
+                    <h4>1. Генерація ключів RSA (2048 біт)</h4>
+                    <div class="form-group">
+                        <label for="rsa_private_password">Пароль для захисту приватного ключа (рекомендується):</label>
+                        <input type="password" id="rsa_private_password" placeholder="Залиште порожнім = без пароля">
+                        <small>Приватний ключ буде зашифровано та збережено на сервері (папка uploads)</small>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="action-btn" onclick="generateRSAKeys()">Згенерувати ключі RSA</button>
+                    </div>
+                    <div class="loading" id="loading-rsa-keys">
+                        <div class="spinner"></div><p>Генерація ключів (5–15 секунд)...</p>
+                    </div>
+                    <div id="results_rsa_keys" class="results-box"></div>
+                </div>
+
+                <!-- 2. Шифрування файлу RSA -->
+                <div class="form-section">
+                    <h4>2. Шифрування файлу (публічний ключ)</h4>
+                    <div class="form-group">
+                        <label>Виберіть файл для шифрування:</label>
+                        <input type="file" id="rsa_encrypt_file" hidden>
+                        <label for="rsa_encrypt_file" id="rsa_encrypt_file_label" class="file-label">
+                            Вибрати файл...
+                        </label>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="action-btn" onclick="processRSA('encrypt')">Зашифрувати файл RSA</button>
+                    </div>
+                    <div class="loading" id="loading-rsa-encrypt">
+                        <div class="spinner"></div><p>Шифрування RSA (може зайняти час)...</p>
+                    </div>
+                    <div id="results_rsa_encrypt" class="results-box"></div>
+                </div>
+
+                <!-- 3. Дешифрування файлу RSA -->
+                <div class="form-section">
+                    <h4>3. Дешифрування файлу (приватний ключ)</h4>
+                    <div class="form-group">
+                        <label>Виберіть зашифрований файл (.rsaenc):</label>
+                        <input type="file" id="rsa_decrypt_file" hidden>
+                        <label for="rsa_decrypt_file" id="rsa_decrypt_file_label" class="file-label">
+                            Вибрати файл...
+                        </label>
+                    </div>
+                    <div class="form-group">
+                        <label for="rsa_private_password_decrypt">Пароль приватного ключа (якщо встановлювали):</label>
+                        <input type="password" id="rsa_private_password_decrypt" placeholder="Залиште порожнім, якщо без пароля">
+                    </div>
+                    <div class="action-buttons">
+                        <button class="action-btn" onclick="processRSA('decrypt')">Дешифрувати файл RSA</button>
+                    </div>
+                    <div class="loading" id="loading-rsa-decrypt">
+                        <div class="spinner"></div><p>Дешифрування RSA...</p>
+                    </div>
+                    <div id="results_rsa_decrypt" class="results-box"></div>
+                </div>
+            </div>
+
+            <!-- Лабораторна №5: DSS (DSA) — Цифровий підпис -->
+            <div id="lab5" class="screen">
+                <button class="back-btn" onclick="showScreen('home')">Повернутися до списку лабораторних</button>
+
+                <div class="lab-header">
+                    <h2>Лабораторна №5: Цифровий підпис DSS (DSA)</h2>
+                </div>
+
+                <div class="info-card">
+                    <h4>Стандарт цифрового підпису DSS</h4>
+                    <p>Використовується алгоритм DSA (до 4096 біт) з хешуванням SHA-256. Підтримується підпис рядків та файлів, захист приватного ключа паролем.</p>
+                </div>
+
+                <!-- 1. Генерація ключів -->
+                <div class="form-section">
+                    <h4>1. Генерація ключів DSA</h4>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="dss_key_size">Розмір ключа:</label>
+                            <select id="dss_key_size">
+                                <option value="2048" selected>2048 біт (рекомендовано)</option>
+                                <option value="1024">1024 біт</option>
+                                <option value="3072">3072 біт</option>
+                                <option value="4096">4096 біт</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="dss_password">Пароль для приватного ключа (необов’язково):</label>
+                            <input type="password" id="dss_password" placeholder="Залиште порожнім = без пароля">
+                        </div>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="action-btn" onclick="generateDSAKeys()">Згенерувати ключі DSA</button>
+                    </div>
+                    <div class="loading" id="loading-dss-keys">
+                        <div class="spinner"></div><p>Генерація ключів (може зайняти 5–30 сек)...</p>
+                    </div>
+                    <div id="results_dss_keys" class="results-box"></div>
+                </div>
+
+                <!-- 2. Підпис рядка -->
+                <div class="form-section">
+                    <h4>2. Підпис текстового рядка</h4>
+                    <div class="form-group">
+                        <label for="dss_message">Текст для підпису:</label>
+                        <textarea id="dss_message" rows="4" placeholder="Введіть повідомлення будь-якої довжини..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="dss_sign_password">Пароль приватного ключа (якщо встановлювали):</label>
+                        <input type="password" id="dss_sign_password" placeholder="Залиште порожнім, якщо без пароля">
+                    </div>
+                    <div class="action-buttons">
+                        <button class="action-btn" onclick="signStringDSA()">Підписати рядок</button>
+                    </div>
+                    <div class="loading" id="loading-dss-string">
+                        <div class="spinner"></div><p>Підпис рядка...</p>
+                    </div>
+                    <div id="results_dss_string" class="results-box"></div>
+                </div>
+
+                <!-- 3. Підпис файлу -->
+                <div class="form-section">
+                    <h4>3. Підпис файлу</h4>
+                    <div class="form-group">
+                        <label>Файл для підпису:</label>
+                        <input type="file" id="dss_file_sign" hidden>
+                        <label for="dss_file_sign" id="dss_file_sign_label" class="file-label">Вибрати файл...</label>
+                    </div>
+                    <div class="form-group">
+                        <label for="dss_file_password">Пароль приватного ключа:</label>
+                        <input type="password" id="dss_file_password" placeholder="Якщо ключ захищений паролем">
+                    </div>
+                    <div class="action-buttons">
+                        <button class="action-btn" onclick="signFileDSA()">Підписати файл</button>
+                    </div>
+                    <div class="loading" id="loading-dss-file">
+                        <div class="spinner"></div><p>Підпис файлу...</p>
+                    </div>
+                    <div id="results_dss_file" class="results-box"></div>
+                </div>
+
+                <!-- 4. Перевірка підпису рядка -->
+                <div class="form-section">
+                    <h4>4. Перевірка підпису рядка</h4>
+                    <div class="form-group">
+                        <label for="dss_verify_message">Оригінальний текст:</label>
+                        <textarea id="dss_verify_message" rows="4" placeholder="Вставте оригінальний текст..."></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="dss_verify_hex">Підпис (hex):</label>
+                        <textarea id="dss_verify_hex" rows="4" placeholder="Вставте підпис у шістнадцятковому форматі..."></textarea>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="action-btn" onclick="verifyStringDSA()">Перевірити підпис</button>
+                    </div>
+                    <div class="loading" id="loading-dss-verify-string">
+                        <div class="spinner"></div><p>Перевірка підпису...</p>
+                    </div>
+                    <div id="results_dss_verify_string" class="results-box"></div>
+                </div>
+
+                <!-- 5. Перевірка підпису файлу -->
+                <div class="form-section">
+                    <h4>5. Перевірка підпису файлу</h4>
+                    <div class="form-group">
+                        <label>Оригінальний файл:</label>
+                        <input type="file" id="dss_verify_file" hidden>
+                        <label for="dss_verify_file" id="dss_verify_file_label" class="file-label">Вибрати оригінальний файл...</label>
+                    </div>
+                    <div class="form-group">
+                        <label>Файл підпису:</label>
+                        <input type="file" id="dss_verify_sig" hidden>
+                        <label for="dss_verify_sig" id="dss_verify_sig_label" class="file-label">Вибрати файл підпису (.sig.hex)...</label>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="action-btn" onclick="verifyFileDSA()">Перевірити підпис файлу</button>
+                    </div>
+                    <div class="loading" id="loading-dss-verify-file">
+                        <div class="spinner"></div><p>Перевірка підпису файлу...</p>
+                    </div>
+                    <div id="results_dss_verify_file" class="results-box"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="static/script.js"></script>
+</body>
+</html>
